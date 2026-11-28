@@ -26,7 +26,7 @@ This package is to displaying the model data in a Grid table.
 
 Run the composer command:
 
-`composer require itstructure/laravel-grid-view "^1.3.1"`
+`composer require itstructure/laravel-grid-view "^1.4.0"`
 
 ### If you are testing this package from a local server directory
 
@@ -88,7 +88,12 @@ The grid works with both versions, for example with [Laravel-AdminLTE](https://g
 
 ### Controller part
 
-Must use `EloquentDataProvider` to insert data in to the view template.
+A data provider gives the data to the grid. There are two data providers:
+
+- `EloquentDataProvider` - data from a database by an Eloquent model query.
+- `ArrayDataProvider` - data from an array or a collection, without a database (see below).
+
+#### EloquentDataProvider
 
 For `EloquentDataProvider` class constructor use a model query object.
 
@@ -112,6 +117,43 @@ class ExampleController extends Controller
     }
 }
 ```
+
+#### ArrayDataProvider
+
+Use it, when the data is not in a database: an array, a collection, a result of an API request, etc.
+
+For `ArrayDataProvider` class constructor use an array or a collection of rows. A row can be an array or an object.
+
+```php
+use Itstructure\GridView\DataProviders\ArrayDataProvider;
+```
+
+```php
+class ExampleController extends Controller
+{
+    public function example()
+    {
+        $dataProvider = new ArrayDataProvider([
+            ['id' => 1, 'name' => 'Apple', 'price' => 100],
+            ['id' => 2, 'name' => 'Banana', 'price' => 20],
+            ['id' => 3, 'name' => 'Cherry', 'price' => 3],
+        ]);
+        // Or: new ArrayDataProvider(collect($rows)), new ArrayDataProvider($someApiClient->getItems())
+
+        return view('example-view', [
+            'dataProvider' => $dataProvider
+        ]);
+    }
+}
+```
+
+Sorting, filtering and pagination work the same way as with `EloquentDataProvider`, but they are made in memory:
+
+- the text filter searches a part of the value without case sensitivity (like SQL `like`);
+- if `strictFilters` = **true**, the value must be equal;
+- sorting compares values as they are (numbers as numbers, strings as strings).
+
+Note! All rows are kept in memory. For big data (thousands of rows and more) use `EloquentDataProvider`, it takes from a database only one page.
 
 ### View template part
 
@@ -202,8 +244,8 @@ Besides main columns, there can be the next special columns:
     
     They can be simple **strings**, **arrays** or **callbacks**.
     
-    For array format it is necessary set `class`. And optional: `url`, `htmlAttributes`.
-    
+    For array format it is necessary set `class`. And optional: `url`, `htmlAttributes`. The `class` can be a built-in action or your own action (see **Custom action** below).
+
     By **callback** you can change urls to your routes.
     
     Simple example for a column config:
@@ -236,6 +278,57 @@ Besides main columns, there can be the next special columns:
         ]
     ])
     ```
+
+    **Custom action.** You can add your own button, for example "Log". Create a class, which extends `Itstructure\GridView\Actions\BaseAction`, and implement two methods: `render()` (the button html) and `buildUrl()` (the default url).
+
+    1. Create the action class, for example `app/GridActions/LogAction.php`:
+
+        ```php
+        namespace App\GridActions;
+
+        use Itstructure\GridView\Actions\BaseAction;
+
+        class LogAction extends BaseAction
+        {
+            public function render($row, int $bootstrapColWidth = BaseAction::BOOTSTRAP_COL_WIDTH)
+            {
+                return '<div class="col-lg-' . $bootstrapColWidth . '">'
+                    . '<a class="btn btn-info" href="' . e($this->getUrl($row)) . '" ' . $this->buildHtmlAttributes() . '>Log</a>'
+                    . '</div>';
+            }
+
+            protected function buildUrl($row)
+            {
+                return url('/items/' . $row->id . '/log');
+            }
+        }
+        ```
+
+    2. Add it to `actionTypes` as an array with `class`:
+
+        ```php
+        'actionTypes' => [
+            'view',
+            'edit',
+            [
+                'class' => App\GridActions\LogAction::class,
+                'htmlAttributes' => ['target' => '_blank'], // Optional
+            ],
+        ]
+        ```
+
+    The url can also be set by a callback, then `buildUrl()` is not used:
+
+    ```php
+    [
+        'class' => App\GridActions\LogAction::class,
+        'url' => function ($row) {
+            return route('items.log', ['id' => $row->id]);
+        },
+    ]
+    ```
+
+    Instead of html in a string, `render()` can also return a blade view, as the built-in actions do (see `src/Actions/View.php` and `resources/views/actions/view.blade.php`).
 
 - `CheckboxColumn` - is for displaying Checkboxes to multiple choose the rows.
 
@@ -395,6 +488,39 @@ There are two main form areas:
         - There is a checkbox column.
         - Option `useSendButtonAnyway` = **true**.
 
+##### Rows
+
+- **Serial column.** By default the first column of the table shows a row serial number (`#`). To hide it, set `useSerialColumn` = **false**:
+
+    ```php
+    @gridView([
+        'dataProvider' => $dataProvider,
+        'useSerialColumn' => false,
+        'columnFields' => ['id', 'name']
+    ])
+    ```
+
+- **Row html attributes.** Option `rowOptions` sets html attributes of a table row (`<tr>`). It can be an array (the same attributes for all rows) or a callback function, which gets a row and returns an array. Values are escaped.
+
+    ```php
+    'rowOptions' => function ($row) {
+        return [
+            'class' => $row->active ? null : 'table-secondary', // null - the attribute is not added
+            'data-id' => $row->id,
+        ];
+    },
+    ```
+
+- **Clickable rows.** Option `rowUrl` is a callback function, which gets a row and returns an url. A click on a row opens this url (with `Ctrl` or `Cmd` key - in a new tab). The mouse cursor over the rows is a pointer (hand).
+
+    Clicks on links, buttons and form fields inside a row (for example action buttons and checkboxes) work as before and do not open the row url.
+
+    ```php
+    'rowUrl' => function ($row) {
+        return route('items.show', ['id' => $row->id]);
+    },
+    ```
+
 ##### Filters and sorting from the url
 
 The grid takes filters and sorting from the url, for example: `/items?filters[name]=apple&sort=-price`.
@@ -438,7 +564,12 @@ $gridData = [
     'rowsPerPage' => 5, // The number of rows in one page. By default 10.
     'title' => 'Panel title', // It can be empty ''
     'strictFilters' => true, // If true, then a searching by filters will be strict, using an equal '=' SQL operator instead of 'like'.
-    'allowedFilters' => ['category_id'], // Filters, which are allowed from the url besides the filters of the grid columns. See "Filters and sorting from the url".
+    'useSerialColumn' => false, // If false, the first column with a row serial number ("#") is not displayed. By default true.
+    'rowOptions' => ['class' => 'grid-row'], // Html attributes of a table row. An array or a callback function ($row), which returns an array.
+    'rowUrl' => function ($row) { // A click on a row opens this url.
+        return '/admin/pages/' . $row->id;
+    },
+'allowedFilters' => ['category_id'], // Filters, which are allowed from the url besides the filters of the grid columns. See "Filters and sorting from the url".
     'allowedSorts' => ['updated_at'], // Sorts, which are allowed from the url besides the sorts of the grid columns. See "Filters and sorting from the url".
     'rowsFormAction' => '/admin/pages/deletion', // Route url to send slected checkbox items for deleting rows, for example.
     'useSendButtonAnyway' => true, // If true, even if there are no checkbox column, the main send button will be displayed.
@@ -567,7 +698,7 @@ Below there are several ways to run the tests. Choose the one, which fits you.
 
     `vendor/bin/phpunit --filter test_pagination`
 
-If everything is fine, you will see a message like: `OK (41 tests, 100 assertions)`.
+If everything is fine, you will see a message like: `OK (51 tests, 133 assertions)`.
 
 ### Way 2. You have nothing except Docker
 

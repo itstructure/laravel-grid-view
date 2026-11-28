@@ -98,6 +98,46 @@ class GridTest extends TestCase
         $this->assertHtmlContains('cursor: pointer;', $html);
     }
 
+    public function test_serial_column_can_be_hidden(): void
+    {
+        $this->setCurrentRequest('/items');
+
+        $html = $this->renderGrid();
+        $this->assertHtmlContains('<th width="5%">#</th>', $html);
+        $this->assertHtmlContains('colspan="3"', $html);
+
+        $html = $this->renderGrid(['useSerialColumn' => false]);
+        $this->assertHtmlNotContains('<th width="5%">#</th>', $html);
+        $this->assertHtmlContains('colspan="2"', $html);
+        $this->assertSame(1, preg_match('/<tr>\s*<td>1<\/td>\s*<td>Apple<\/td>/', $html), 'The first cell must be "id" column');
+    }
+
+    public function test_row_options_as_array_and_callback(): void
+    {
+        $this->setCurrentRequest('/items');
+
+        $html = $this->renderGrid(['rowOptions' => ['class' => ['item-row']]]);
+        $this->assertSame(3, substr_count($html, '<tr class="item-row">'));
+
+        $html = $this->renderGrid(['rowOptions' => function ($row) {
+            return ['class' => $row->name === 'Banana' ? 'table-warning' : null, 'data-id' => (string)$row->id];
+        }]);
+        $this->assertHtmlContains('<tr class="table-warning" data-id="2">', $html);
+        $this->assertHtmlContains('<tr data-id="1">', $html);
+    }
+
+    public function test_row_url(): void
+    {
+        $this->setCurrentRequest('/items');
+
+        $html = $this->renderGrid(['rowUrl' => function ($row) {
+            return '/items/' . $row->id . '?a=1&b="2"';
+        }]);
+
+        $this->assertHtmlContains('<tr data-grid-view-row-url="/items/1?a=1&amp;b=&quot;2&quot;">', $html);
+        $this->assertHtmlContains("querySelectorAll('tr[data-grid-view-row-url]')", $html);
+    }
+
     public function test_without_filters(): void
     {
         $this->setCurrentRequest('/items');

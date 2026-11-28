@@ -1,5 +1,12 @@
 ### CHANGE LOG:
 
+**1.4.0 November 29, 2026:**
+- Add `ArrayDataProvider`: a grid from an array or a collection, without a database. Sorting, filtering and pagination are made in memory.
+- Add `useSerialColumn` option to hide the first column with a row serial number ("#").
+- Add `rowOptions` option: html attributes of a table row, an array or a callback function.
+- Add `rowUrl` option: a click on a row opens the url (clicks on links, buttons and form fields inside a row work as before).
+- README: an example of a custom action button.
+
 **1.3.1 November 28, 2026:**
 - The main checkbox (select all) is centered in its column, as the row checkboxes.
 - Mouse cursor is a pointer (hand) over the grid checkboxes.

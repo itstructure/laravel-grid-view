@@ -12,6 +12,9 @@
     input[role="grid-view-checkbox-item"]:not(:disabled) {
         cursor: pointer;
     }
+    tr[data-grid-view-row-url] {
+        cursor: pointer;
+    }
 </style>
 <div class="card">
     <div class="card-header">
@@ -45,7 +48,9 @@
         <table class="table @if($tableBordered) table-bordered @endif @if($tableStriped) table-striped @endif @if($tableHover) table-hover @endif @if($tableSmall) table-sm @endif">
             <thead>
                 <tr>
-                    <th width="5%">#</th>
+                    @if($useSerialColumn)
+                        <th width="5%">#</th>
+                    @endif
                     @foreach($columnObjects as $column_obj)
                         <th {!! $column_obj->buildHtmlAttributes() !!}>
 
@@ -72,7 +77,9 @@
                 @if ($useFilters)
                     <tr>
                         <form action="{{ $filtersFormAction }}" method="get" id="grid_view_filters_form">
-                            <td></td>
+                            @if($useSerialColumn)
+                                <td></td>
+                            @endif
                             @foreach($columnObjects as $column_obj)
                                 <td>
                                     @if($column_obj instanceof \Itstructure\GridView\Columns\CheckboxColumn)
@@ -93,8 +100,10 @@
             <form action="{{ $rowsFormAction }}" method="post" id="grid_view_rows_form">
                 <tbody>
                     @foreach($paginator->items() as $key => $row)
-                        <tr>
-                            <td>{{ ($paginator->currentPage() - 1) * $paginator->perPage() + $key + 1 }}</td>
+                        <tr{!! $rowAttributes($row) !!}>
+                            @if($useSerialColumn)
+                                <td>{{ ($paginator->currentPage() - 1) * $paginator->perPage() + $key + 1 }}</td>
+                            @endif
                             @foreach($columnObjects as $column_obj)
                                 <td>{!! $column_obj->render($row) !!}</td>
                             @endforeach
@@ -104,7 +113,7 @@
 
                 <tfoot>
                     <tr>
-                        <td colspan="{{ count($columnObjects) + 1 }}">
+                        <td colspan="{{ count($columnObjects) + ($useSerialColumn ? 1 : 0) }}">
                             <div class="mx-1">
                                 <div class="row mx-0">
                                     <div class="col-12 px-0 col-lg-8 text-center text-lg-left text-lg-start">
@@ -154,6 +163,21 @@
                 }
             });
         }
+
+        // Clickable rows ("rowUrl" option). Clicks on links, buttons and form fields inside a row keep their own behavior.
+        Array.prototype.forEach.call(document.querySelectorAll('tr[data-grid-view-row-url]'), function (row) {
+            row.addEventListener('click', function (event) {
+                if (event.target.closest('a, button, input, select, textarea, label')) {
+                    return;
+                }
+                var url = row.getAttribute('data-grid-view-row-url');
+                if (event.ctrlKey || event.metaKey) {
+                    window.open(url, '_blank');
+                } else {
+                    window.location.href = url;
+                }
+            });
+        });
 
         var resetButton = document.getElementById('grid_view_reset_button');
         if (resetButton) {

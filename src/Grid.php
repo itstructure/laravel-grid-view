@@ -9,6 +9,7 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Itstructure\GridView\Columns\{BaseColumn, CallbackColumn, DefaultColumn};
 use Itstructure\GridView\DataProviders\{BaseDataProvider, EloquentDataProvider};
 use Itstructure\GridView\Filters\{BaseFilter, StubFilter};
+use Itstructure\GridView\Helpers\HtmlAttributes;
 use Itstructure\GridView\Traits\Configurable;
 
 /**
@@ -141,6 +142,24 @@ class Grid
     protected $tableSmall = true;
 
     /**
+     * Display the first column with a row serial number ("#").
+     * @var bool
+     */
+    protected $useSerialColumn = true;
+
+    /**
+     * Html attributes of a table row (<tr>): an array, or a callback function ($row), which returns an array.
+     * @var array|Closure
+     */
+    protected $rowOptions = [];
+
+    /**
+     * Callback function ($row), which returns an url. If it is set, a click on a row opens this url.
+     * @var Closure|null
+     */
+    protected $rowUrl;
+
+    /**
      * Grid constructor.
      * @param array $config
      * @throws Exception
@@ -193,7 +212,11 @@ class Grid
             'tableBordered' => $this->tableBordered,
             'tableStriped' => $this->tableStriped,
             'tableHover' => $this->tableHover,
-            'tableSmall' => $this->tableSmall
+            'tableSmall' => $this->tableSmall,
+            'useSerialColumn' => $this->useSerialColumn,
+            'rowAttributes' => function ($row) {
+                return $this->buildRowAttributes($row);
+            },
         ])->render();
     }
 
@@ -225,6 +248,26 @@ class Grid
                 $this->fillColumnsObjects(new DefaultColumn($config));
             }
         }
+    }
+
+    /**
+     * Html attributes of a table row from "rowOptions" and "rowUrl" options.
+     * @param mixed $row
+     * @return string
+     */
+    public function buildRowAttributes($row): string
+    {
+        $attributes = $this->rowOptions instanceof Closure ? call_user_func($this->rowOptions, $row) : $this->rowOptions;
+        $attributes = is_array($attributes) ? $attributes : [];
+
+        if ($this->rowUrl instanceof Closure) {
+            $url = call_user_func($this->rowUrl, $row);
+            if (!empty($url)) {
+                $attributes['data-grid-view-row-url'] = (string)$url;
+            }
+        }
+
+        return (new HtmlAttributes($attributes))->buildHtmlAttributes();
     }
 
     /**
