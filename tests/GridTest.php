@@ -76,6 +76,26 @@ class GridTest extends TestCase
         $this->assertHtmlNotContains('<script>x', $html);
     }
 
+    public function test_markup_works_with_bootstrap_4_and_5_without_jquery(): void
+    {
+        $this->setCurrentRequest('/items');
+
+        $html = $this->renderGrid([
+            'columnFields' => [
+                'name',
+                ['class' => CheckboxColumn::class, 'field' => 'delete', 'attribute' => 'id'],
+            ],
+        ]);
+
+        $this->assertHtmlContains('<div class="table-responsive">', $html);
+        $this->assertHtmlContains('class="float-right float-end"', $html);
+        $this->assertHtmlContains('text-lg-left text-lg-start', $html);
+        $this->assertHtmlContains('text-lg-right text-lg-end', $html);
+        $this->assertHtmlContains('class="form-check-input position-static ml-0 ms-0 mt-0" name="delete[]"', $html);
+        $this->assertHtmlNotContains('form-control-sm', $html);
+        $this->assertHtmlNotContains('$(', $html);
+    }
+
     public function test_without_filters(): void
     {
         $this->setCurrentRequest('/items');

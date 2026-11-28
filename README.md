@@ -16,8 +16,7 @@ This package is to displaying the model data in a Grid table.
 
 ## Requirements
 - laravel 5.5+ | 6+ | 7+ | 8+ | 9+ | 10+ | 11+ | 12+ | 13+
-- Bootstrap 4 for styling
-- JQuery
+- Bootstrap 4 or 5 for styling
 - php >= 7.1
 - composer
 
@@ -27,7 +26,7 @@ This package is to displaying the model data in a Grid table.
 
 Run the composer command:
 
-`composer require itstructure/laravel-grid-view "^1.2.0"`
+`composer require itstructure/laravel-grid-view "^1.3.0"`
 
 ### If you are testing this package from a local server directory
 
@@ -83,7 +82,9 @@ You can see this packages above as examples.
 
 ## Usage
 
-Make sure you use a **Bootstrap 4** for styling and **JQuery** in your application.
+Make sure you use **Bootstrap 4** or **Bootstrap 5** for styling in your application.
+
+The grid works with both versions, for example with [Laravel-AdminLTE](https://github.com/jeroennoten/Laravel-AdminLTE) v3 (Bootstrap 4) and v4 (Bootstrap 5). **JQuery** is not needed since version **1.3.0**.
 
 ### Controller part
 
@@ -554,7 +555,7 @@ Below there are several ways to run the tests. Choose the one, which fits you.
 
     `vendor/bin/phpunit --filter test_pagination`
 
-If everything is fine, you will see a message like: `OK (40 tests, 93 assertions)`.
+If everything is fine, you will see a message like: `OK (41 tests, 100 assertions)`.
 
 ### Way 2. You have nothing except Docker
 

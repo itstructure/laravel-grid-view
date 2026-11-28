@@ -99,7 +99,7 @@ class ActionColumn extends BaseColumn
             $value .= $actionObj->render($row, $bootstrapColWidth);
         }
 
-        return '<div class="row">' . $value . '</div>';
+        return '<div class="row mx-0">' . $value . '</div>';
     }
 
     /**

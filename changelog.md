@@ -1,5 +1,12 @@
 ### CHANGE LOG:
 
+**1.3.0 November 28, 2026:**
+- Add Bootstrap 5 support. Bootstrap 4 is supported as before: views have classes for both versions.
+- Grid JavaScript is rewritten without jQuery. jQuery is not needed anymore.
+- Wrap the table in `table-responsive`, so on narrow screens the table scrolls inside the grid, but does not go out of it.
+- Remove negative side margins of `row` blocks inside the table (checkbox, actions and footer cells), else they made the table a few pixels wider and a horizontal scroll bar appeared.
+- Checkboxes use `form-check-input` class instead of `form-control`, because in Bootstrap 5 `form-control` hides a checkbox.
+
 **1.2.0 November 28, 2026:**
 - Only filters and sorts of the grid columns are accepted from the url now. Before, any table column could be used for filtering and sorting, just changing the url.
 - Add `allowedFilters` and `allowedSorts` options to allow filters and sorts by columns, which are not in the grid.
