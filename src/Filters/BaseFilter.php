@@ -68,6 +68,15 @@ abstract class BaseFilter
     }
 
     /**
+     * Filter name in the request: filters[name].
+     * @return string
+     */
+    public function getRequestName(): string
+    {
+        return (string)$this->getName();
+    }
+
+    /**
      * @return mixed
      */
     protected function getData()

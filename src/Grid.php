@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Itstructure\GridView\Columns\{BaseColumn, CallbackColumn, DefaultColumn};
 use Itstructure\GridView\DataProviders\{BaseDataProvider, EloquentDataProvider};
+use Itstructure\GridView\Filters\{BaseFilter, StubFilter};
 use Itstructure\GridView\Traits\Configurable;
 
 /**
@@ -35,6 +36,19 @@ class Grid
      * @var bool
      */
     protected $strictFilters = false;
+
+    /**
+     * Filter names, which are allowed from the request besides the filters of the grid columns.
+     * For example, to make a link with a filter by a column, which is not displayed in the grid.
+     * @var array
+     */
+    protected $allowedFilters = [];
+
+    /**
+     * Sort names, which are allowed from the request besides the sorts of the grid columns.
+     * @var array
+     */
+    protected $allowedSorts = [];
 
     /**
      * @var array|Request|string
@@ -148,7 +162,7 @@ class Grid
     {
         $this->applyColumnsConfig();
 
-        $this->dataProvider->selectionConditions($this->request, $this->strictFilters);
+        $this->dataProvider->selectionConditions($this->getAllowedRequest(), $this->strictFilters);
 
         $totalCount = $this->dataProvider->getCount();
         $pageNumber = $this->request->get($this->paginatorOptions['pageName'] ?? 'page', $this->page);
@@ -211,6 +225,49 @@ class Grid
                 $this->fillColumnsObjects(new DefaultColumn($config));
             }
         }
+    }
+
+    /**
+     * Copy of the request, where only allowed filters and sort are left:
+     * the ones of the grid columns and the ones from allowedFilters / allowedSorts options.
+     * Else anybody could filter or sort by any table column (a password hash, for example) just changing the url.
+     * @return Request
+     */
+    protected function getAllowedRequest(): Request
+    {
+        $allowedFilters = $this->allowedFilters;
+        $allowedSorts = $this->allowedSorts;
+
+        foreach ($this->columnObjects as $columnObject) {
+            $filter = $columnObject->getFilter();
+            if ($filter instanceof BaseFilter && !($filter instanceof StubFilter) && $filter->getRequestName() !== '') {
+                $allowedFilters[] = $filter->getRequestName();
+            }
+
+            $sort = $columnObject->getSort();
+            if (is_string($sort) && $sort !== '') {
+                $allowedSorts[] = $sort;
+            }
+        }
+
+        $clean = function (array $input) use ($allowedFilters, $allowedSorts) {
+            if (isset($input['filters'])) {
+                if (is_array($input['filters'])) {
+                    $input['filters'] = array_intersect_key($input['filters'], array_flip($allowedFilters));
+                } else {
+                    unset($input['filters']);
+                }
+            }
+
+            // The column is taken from the sort the same way as in SortHelper::getSortColumn(): "-name" => "name".
+            if (isset($input['sort']) && (!is_string($input['sort']) || !in_array(str_replace('-', '', $input['sort']), $allowedSorts, true))) {
+                unset($input['sort']);
+            }
+
+            return $input;
+        };
+
+        return $this->request->duplicate($clean($this->request->query->all()), $clean($this->request->request->all()));
     }
 
     /**

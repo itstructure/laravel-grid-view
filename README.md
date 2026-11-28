@@ -27,7 +27,7 @@ This package is to displaying the model data in a Grid table.
 
 Run the composer command:
 
-`composer require itstructure/laravel-grid-view "^1.1.11"`
+`composer require itstructure/laravel-grid-view "^1.2.0"`
 
 ### If you are testing this package from a local server directory
 
@@ -382,6 +382,37 @@ There are two main form areas:
         - There is a checkbox column.
         - Option `useSendButtonAnyway` = **true**.
 
+##### Filters and sorting from the url
+
+The grid takes filters and sorting from the url, for example: `/items?filters[name]=apple&sort=-price`.
+
+For security, only those filters and sorts are accepted, which belong to the grid columns:
+
+- A filter is accepted, if a column of the grid has this filter. By default the filter name is the column `attribute`. If you set `name` in the filter config, then this `name`.
+- A sort is accepted, if a column of the grid has this sort. By default it is the column `attribute`. If you set `sort` option for the column, then this `sort`.
+
+All other filters and sorts in the url are ignored. Without this anybody could filter or sort the rows by any table column, even by a column, which is not displayed (a password hash, for example), just changing the url.
+
+Note! If a column has `'filter' => false`, a filter by this column from the url is ignored. If `useFilters` = **false**, all filters from the url are ignored, because there are no filters in the grid.
+
+If you need a filter or a sort by a column, which is not displayed in the grid, allow it by `allowedFilters` and `allowedSorts` options.
+
+For example, there is a link `/items?filters[category_id]=5&sort=-created_at` from a category page, but there are no `category_id` and `created_at` columns in the grid:
+
+```php
+@gridView([
+    'dataProvider' => $dataProvider,
+    'allowedFilters' => ['category_id'], // Filters, which are allowed from the url besides the filters of the grid columns.
+    'allowedSorts' => ['created_at'], // Sorts, which are allowed from the url besides the sorts of the grid columns.
+    'columnFields' => [
+        'id',
+        'name'
+    ]
+])
+```
+
+Note! Before version **1.2.0** any filter and any sort from the url were accepted. If your links use filters or sorts by columns, which are not in the grid, add them to `allowedFilters` / `allowedSorts` after the update.
+
 ##### Complex extended example
 
 ```php
@@ -394,6 +425,8 @@ $gridData = [
     'rowsPerPage' => 5, // The number of rows in one page. By default 10.
     'title' => 'Panel title', // It can be empty ''
     'strictFilters' => true, // If true, then a searching by filters will be strict, using an equal '=' SQL operator instead of 'like'.
+    'allowedFilters' => ['category_id'], // Filters, which are allowed from the url besides the filters of the grid columns. See "Filters and sorting from the url".
+    'allowedSorts' => ['updated_at'], // Sorts, which are allowed from the url besides the sorts of the grid columns. See "Filters and sorting from the url".
     'rowsFormAction' => '/admin/pages/deletion', // Route url to send slected checkbox items for deleting rows, for example.
     'useSendButtonAnyway' => true, // If true, even if there are no checkbox column, the main send button will be displayed.
     'searchButtonLabel' => 'Find',
@@ -521,7 +554,7 @@ Below there are several ways to run the tests. Choose the one, which fits you.
 
     `vendor/bin/phpunit --filter test_pagination`
 
-If everything is fine, you will see a message like: `OK (34 tests, 86 assertions)`.
+If everything is fine, you will see a message like: `OK (40 tests, 93 assertions)`.
 
 ### Way 2. You have nothing except Docker
 

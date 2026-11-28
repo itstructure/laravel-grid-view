@@ -5,6 +5,7 @@ namespace Itstructure\GridView\Tests;
 use Exception;
 use Itstructure\GridView\Columns\{ActionColumn, CheckboxColumn};
 use Itstructure\GridView\DataProviders\EloquentDataProvider;
+use Itstructure\GridView\Filters\DropdownFilter;
 use Itstructure\GridView\Grid;
 use Itstructure\GridView\Tests\Models\Item;
 
@@ -145,6 +146,104 @@ class GridTest extends TestCase
             $this->assertHtmlContains('<td>Apple</td>', $html);
             $this->assertHtmlContains('<td>Cherry</td>', $html);
         }
+    }
+
+    /**
+     * @param string $html
+     * @return array
+     */
+    private function rowsOrder(string $html): array
+    {
+        $positions = [];
+        foreach (['Apple', 'Banana', 'Cherry'] as $name) {
+            $position = strpos($html, '<td>' . $name . '</td>');
+            if ($position !== false) {
+                $positions[$name] = $position;
+            }
+        }
+        asort($positions);
+
+        return array_keys($positions);
+    }
+
+    public function test_filter_by_column_not_in_grid_is_ignored(): void
+    {
+        $this->setCurrentRequest('/items?filters[id]=2');
+
+        $html = $this->renderGrid(['columnFields' => ['name']]);
+
+        $this->assertSame(['Apple', 'Banana', 'Cherry'], $this->rowsOrder($html));
+    }
+
+    public function test_filter_from_allowed_filters_option(): void
+    {
+        $this->setCurrentRequest('/items?filters[id]=2');
+
+        $html = $this->renderGrid(['columnFields' => ['name'], 'allowedFilters' => ['id']]);
+
+        $this->assertSame(['Banana'], $this->rowsOrder($html));
+    }
+
+    public function test_filter_with_custom_filter_name(): void
+    {
+        $this->setCurrentRequest('/items?filters[price]=30');
+
+        $html = $this->renderGrid([
+            'strictFilters' => true,
+            'columnFields' => [
+                'name',
+                [
+                    'label' => 'Price',
+                    'value' => function ($row) {
+                        return $row->price;
+                    },
+                    'filter' => [
+                        'class' => DropdownFilter::class,
+                        'name' => 'price',
+                        'data' => [10 => 'Ten', 30 => 'Thirty'],
+                    ],
+                ],
+            ],
+        ]);
+
+        $this->assertSame(['Cherry'], $this->rowsOrder($html));
+    }
+
+    public function test_filters_are_ignored_without_filters_in_grid(): void
+    {
+        $this->setCurrentRequest('/items?filters[name]=an');
+
+        $html = $this->renderGrid(['useFilters' => false]);
+
+        $this->assertSame(['Apple', 'Banana', 'Cherry'], $this->rowsOrder($html));
+    }
+
+    public function test_sort_by_column_not_in_grid_is_ignored(): void
+    {
+        $this->setCurrentRequest('/items?sort=-price');
+
+        $html = $this->renderGrid(['columnFields' => ['name']]);
+
+        $this->assertSame(['Apple', 'Banana', 'Cherry'], $this->rowsOrder($html));
+    }
+
+    public function test_sort_from_allowed_sorts_option_and_column_sort_key(): void
+    {
+        $this->setCurrentRequest('/items?sort=-price');
+
+        $this->assertSame(['Cherry', 'Banana', 'Apple'], $this->rowsOrder($this->renderGrid([
+            'columnFields' => ['name'],
+            'allowedSorts' => ['price'],
+        ])));
+
+        $this->assertSame(['Cherry', 'Banana', 'Apple'], $this->rowsOrder($this->renderGrid([
+            'columnFields' => [
+                'name',
+                ['label' => 'Price', 'value' => function ($row) {
+                    return $row->price;
+                }, 'sort' => 'price'],
+            ],
+        ])));
     }
 
     public function test_checkbox_and_action_columns(): void

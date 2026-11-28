@@ -1,5 +1,10 @@
 ### CHANGE LOG:
 
+**1.2.0 November 28, 2026:**
+- Only filters and sorts of the grid columns are accepted from the url now. Before, any table column could be used for filtering and sorting, just changing the url.
+- Add `allowedFilters` and `allowedSorts` options to allow filters and sorts by columns, which are not in the grid.
+- **Note!** If your links use filters or sorts by columns, which are not in the grid, add them to `allowedFilters` / `allowedSorts` after the update.
+
 **1.1.11 November 28, 2026:**
 - Fix `UrlFormatter`: the link was not rendered because of a wrong operator precedence.
 - Fix error 500 for wrong request parameters: not numeric `page`, array in `sort`, not array `filters`, array as a filter value. Such values are ignored now.
