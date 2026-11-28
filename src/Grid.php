@@ -152,6 +152,10 @@ class Grid
 
         $totalCount = $this->dataProvider->getCount();
         $pageNumber = $this->request->get($this->paginatorOptions['pageName'] ?? 'page', $this->page);
+        if (!is_scalar($pageNumber) || filter_var($pageNumber, FILTER_VALIDATE_INT) === false) {
+            $pageNumber = $this->page;
+        }
+        $pageNumber = (int)$pageNumber;
 
         $this->paginator = new LengthAwarePaginator(
             $this->dataProvider->get($this->rowsPerPage, $pageNumber),

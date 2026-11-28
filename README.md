@@ -6,6 +6,7 @@
 [![Total Downloads](https://poser.pugx.org/itstructure/laravel-grid-view/downloads)](https://packagist.org/packages/itstructure/laravel-grid-view)
 [![Build Status](https://scrutinizer-ci.com/g/itstructure/laravel-grid-view/badges/build.png?b=master)](https://scrutinizer-ci.com/g/itstructure/laravel-grid-view/build-status/master)
 [![Scrutinizer Code Quality](https://scrutinizer-ci.com/g/itstructure/laravel-grid-view/badges/quality-score.png?b=master)](https://scrutinizer-ci.com/g/itstructure/laravel-grid-view/?branch=master)
+[![Tests](https://github.com/itstructure/laravel-grid-view/actions/workflows/tests.yml/badge.svg?branch=master)](https://github.com/itstructure/laravel-grid-view/actions/workflows/tests.yml)
 
 ## Introduction
 
@@ -26,7 +27,7 @@ This package is to displaying the model data in a Grid table.
 
 Run the composer command:
 
-`composer require itstructure/laravel-grid-view "^1.1.10"`
+`composer require itstructure/laravel-grid-view "^1.1.11"`
 
 ### If you are testing this package from a local server directory
 
@@ -272,6 +273,8 @@ There are the next filter's variants:
 
 - `DropdownFilter` - is a filter, which renders `<select>` html tag.
 
+    Keys and titles of `data` array are escaped, so html tags in titles are shown as text.
+
     Set the next as column option:
     
     ```php
@@ -311,9 +314,15 @@ There are the next filter's variants:
 There are the next formatter keys:
 
 - **html** - is for passing a row content with html tags.
-- **image** - is for inserting a row data in to `src` attribute of `<img>` tag.
-- **text** - applies `strip_tags()` for a row data.
-- **url** - is for inserting a row data in to `href` attribute of `<a>` tag.
+
+    Note! The value is displayed as is, without escaping. Use it only for data, which you trust.
+
+- **image** - is for inserting a row data in to `src` attribute of `<img>` tag. The value is escaped.
+- **text** - applies `strip_tags()` for a row data, then escapes special html characters (`&`, `<`, `>`, quotes). Already escaped entities (like `&amp;`) are not escaped twice. This is a **default** formatter.
+
+    If you set `allowableTags` option (for example `'allowableTags' => '<b><i>'`), these tags are kept and the value is not escaped.
+
+- **url** - is for inserting a row data in to `href` attribute of `<a>` tag. The value is escaped. The `title` option is not escaped, so you can use html in it (an icon, for example).
 
 For that keys there are the next formatters:
 
@@ -464,6 +473,185 @@ $gridData = [
 ```php
 @gridView($gridData)
 ```
+
+## Tests
+
+The package has its own tests. They check columns, filters, sorting, pagination, formatters and the `@gridView` directive.
+
+Good to know before you start:
+
+- The tests **do not need a database server and do not need a `.env` file**. They use SQLite in memory, everything is created and deleted automatically.
+- The tests work on **all** supported versions: PHP 7.1 ... 8.5 and Laravel 5.5 ... 13.
+- When you install dependencies of the package, the `vendor` folder and the `composer.lock` file appear in the package folder. It is normal. They are in `.gitignore`, so they will not get into git.
+
+Below there are several ways to run the tests. Choose the one, which fits you.
+
+### Way 1. You have PHP and Composer on your computer
+
+1. Get the package source code.
+
+    If you have git, run command:
+
+    `git clone https://github.com/itstructure/laravel-grid-view.git`
+
+    If you do not have git, open https://github.com/itstructure/laravel-grid-view, press the green **Code** button, then **Download ZIP**, and unpack the archive.
+
+2. Go to the package folder:
+
+    `cd laravel-grid-view`
+
+3. Install dependencies (it is enough to do it once):
+
+    `composer install`
+
+    Composer itself chooses the Laravel and PHPUnit versions, which fit your PHP version.
+
+    Note! PHP must have `pdo_sqlite` and `mbstring` extensions. Usually they are already enabled. If not, Composer or the tests will tell you about it.
+
+4. Run the tests:
+
+    `composer test`
+
+    Or the same directly:
+
+    - Linux / macOS: `vendor/bin/phpunit`
+    - Windows: `vendor\bin\phpunit`
+
+5. If you want to run only one test, add `--filter` with the test name:
+
+    `vendor/bin/phpunit --filter test_pagination`
+
+If everything is fine, you will see a message like: `OK (34 tests, 86 assertions)`.
+
+### Way 2. You have nothing except Docker
+
+You do not need to install PHP and Composer. Docker downloads them by itself.
+
+1. Get the package source code and go to the package folder, as in steps 1 and 2 of **Way 1**.
+
+2. Install dependencies (it is enough to do it once).
+
+    For Linux, macOS and WSL terminal:
+
+    ```bash
+    docker run --rm --user "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer -v "$PWD":/app -w /app composer:2 composer update --no-interaction
+    ```
+
+    For Windows PowerShell:
+
+    ```powershell
+    docker run --rm -v "${PWD}:/app" -w /app composer:2 composer update --no-interaction
+    ```
+
+    Here:
+
+    - `--user "$(id -u):$(id -g)"` - files in the `vendor` folder will belong to you, not to the `root` user. In Windows PowerShell it is not needed.
+    - `-v "$PWD":/app` - the current folder (package folder) is available inside the container as `/app`.
+
+3. Run the tests.
+
+    For Linux, macOS and WSL terminal:
+
+    ```bash
+    docker run --rm --user "$(id -u):$(id -g)" -v "$PWD":/app -w /app php:8.4-cli php vendor/bin/phpunit
+    ```
+
+    For Windows PowerShell:
+
+    ```powershell
+    docker run --rm -v "${PWD}:/app" -w /app php:8.4-cli php vendor/bin/phpunit
+    ```
+
+    To run only one test, add `--filter test_name` to the end of the command.
+
+Note! In step 2 Composer installs the newest versions of Laravel and PHPUnit. They need a new PHP, so in step 3 use `php:8.4-cli` or newer. To check an old PHP or Laravel version, see **Way 3**.
+
+### Way 3. Check a specific PHP and Laravel version with Docker
+
+It is useful, when you want to make sure that the package works for example on PHP 7.3 with Laravel 8.
+
+1. Choose a pair of versions from the table:
+
+    | PHP image     | Laravel | Testbench |
+    |---------------|---------|-----------|
+    | `php:7.1-cli` | `5.5.*` | `3.5.*`   |
+    | `php:7.2-cli` | `5.8.*` | `3.8.*`   |
+    | `php:7.2-cli` | `6.*`   | `4.*`     |
+    | `php:7.3-cli` | `7.*`   | `5.*`     |
+    | `php:7.3-cli` | `8.*`   | `6.*`     |
+    | `php:8.0-cli` | `9.*`   | `7.*`     |
+    | `php:8.1-cli` | `10.*`  | `8.*`     |
+    | `php:8.2-cli` | `11.*`  | `9.*`     |
+    | `php:8.3-cli` | `12.*`  | `10.*`    |
+    | `php:8.3-cli` | `13.*`  | `11.*`    |
+
+    **Testbench** (`orchestra/testbench`) is a tool for testing Laravel packages. Each Laravel version needs its own Testbench version, that is why it is in the table.
+
+2. Go to the package folder. If you have already installed dependencies before, delete the `vendor` folder and the `composer.lock` file.
+
+3. Install dependencies for the chosen pair. Example for **PHP 7.3 + Laravel 8** (Linux, macOS, WSL terminal):
+
+    ```bash
+    docker run --rm --user "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer -v "$PWD":/app -w /app composer:2 sh -c "composer config platform.php 7.3.33 && composer config policy.advisories.block false && composer require --no-update 'laravel/framework:8.*' && composer require --dev --no-update 'orchestra/testbench:6.*' && composer update --no-interaction --no-plugins"
+    ```
+
+    What this command does:
+
+    - `composer config platform.php 7.3.33` - tells Composer to choose packages for PHP 7.3, because Composer itself works on a newer PHP inside its container.
+    - `composer config policy.advisories.block false` - allows installing old Laravel versions. New Composer refuses to install versions with known security advisories. It is OK for running tests, but **never do it in a real project**.
+    - `composer require --no-update ...` - sets the chosen Laravel and Testbench versions.
+    - `--no-plugins` - old Laravel versions bring Composer plugins, which are not needed for tests and are blocked by new Composer.
+
+    For another pair, change `7.3.33`, `8.*` and `6.*` to the values from the table. For `platform.php` you can write any version of the chosen PHP, for example `7.1.33`, `8.0.30`, `8.2.0`.
+
+4. Run the tests with the PHP image from the table:
+
+    ```bash
+    docker run --rm --user "$(id -u):$(id -g)" -v "$PWD":/app -w /app php:7.3-cli php vendor/bin/phpunit
+    ```
+
+5. **Important!** The command in step 3 changes the `composer.json` file of the package. When you finish, return it back and delete the installed files:
+
+    `git checkout composer.json`
+
+    And delete the `vendor` folder and the `composer.lock` file.
+
+    If you downloaded the package as ZIP (without git), just download and unpack it again.
+
+### Way 4. Automatic tests on GitHub
+
+You do not need to do anything. After each `push` and each pull request, GitHub runs the tests by itself on all version pairs from the table above (and a few more).
+
+Results are on the **Actions** tab of the repository: https://github.com/itstructure/laravel-grid-view/actions
+
+Green check mark - all tests passed. Red cross - something is broken, open it to see the details.
+
+The settings are in the `.github/workflows/tests.yml` file.
+
+### If the package is installed in your Laravel project
+
+1. **Your project tests and the package tests do not mix.**
+
+    When you run tests of your project (`composer test`, `php artisan test` or `vendor/bin/phpunit` in the project folder), only tests of **your project** are run. The project `phpunit.xml` file points to the project `tests` folder, and the package lies in `vendor/itstructure/laravel-grid-view`. So the package tests are not run there.
+
+2. **Usually there are no package tests in your project at all.**
+
+    By default Composer downloads the package as an archive. The `tests` folder, the `.github` folder and the `phpunit.xml.dist` file are excluded from this archive (see the `.gitattributes` file), because they are not needed for the package to work. So in `vendor/itstructure/laravel-grid-view` there is only the package itself.
+
+3. **Exception: installation with `--prefer-source`.**
+
+    If the package is installed with `--prefer-source` (Composer makes `git clone` instead of downloading an archive), or from a local folder (see "If you are testing this package from a local server directory" above), then the whole repository is in the project, the tests too.
+
+    It does not break anything: your project tests still do not run them.
+
+4. **How to run the package tests in this case.**
+
+    Do not run them through your project, the project has no tools needed for the package tests.
+
+    Run them in the package folder itself, as described in **Way 1** or **Way 2**:
+
+    - If the package is installed from a local folder (`"type": "path"`), go to that local folder, for example `../laravel-grid-view`.
+    - Otherwise, just clone the package repository to a separate folder.
 
 ## License
 

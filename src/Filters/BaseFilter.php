@@ -44,7 +44,11 @@ abstract class BaseFilter
 
     public function setValue(): void
     {
-        $this->value = request()->input('filters.' . $this->getName(), $this->value);
+        $value = request()->input('filters.' . $this->getName(), $this->value);
+
+        if (!is_array($value)) {
+            $this->value = $value;
+        }
     }
 
     /**

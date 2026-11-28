@@ -2,6 +2,8 @@
 
 namespace Itstructure\GridView\Formatters;
 
+use Itstructure\GridView\Helpers\HtmlHelper;
+
 /**
  * Class ImageFormatter.
  * @package Itstructure\GridView\Formatters
@@ -15,6 +17,6 @@ class ImageFormatter extends BaseFormatter
      */
     public function format($value)
     {
-        return '<img src="' . $value . '" ' . $this->buildHtmlAttributes() . ' />';
+        return '<img src="' . HtmlHelper::encode((string)$value, $this->charset) . '" ' . $this->buildHtmlAttributes() . ' />';
     }
 }

@@ -1,5 +1,15 @@
 ### CHANGE LOG:
 
+**1.1.11 November 28, 2026:**
+- Fix `UrlFormatter`: the link was not rendered because of a wrong operator precedence.
+- Fix error 500 for wrong request parameters: not numeric `page`, array in `sort`, not array `filters`, array as a filter value. Such values are ignored now.
+- Escape `%` and `_` in a `like` filter value for MySQL, MariaDB and PostgreSQL, so they are searched literally.
+- Escape output: `TextFormatter` (default formatter, already escaped entities are not escaped twice), values of `ImageFormatter` and `UrlFormatter`, options of `DropdownFilter`.
+- Add tests (PHPUnit + Orchestra Testbench) for all supported PHP and Laravel versions.
+- Add GitHub Actions workflow to run tests and a tests badge to README.
+- Add `.gitattributes` to exclude tests from the package archive.
+- Add "Tests" section to README.
+
 **1.1.10 June 14, 2026:**
 - Remove prefer source from scrutinizer.
 
