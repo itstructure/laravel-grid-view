@@ -1,5 +1,9 @@
 ### CHANGE LOG:
 
+**1.3.1 November 28, 2026:**
+- The main checkbox (select all) is centered in its column, as the row checkboxes.
+- Mouse cursor is a pointer (hand) over the grid checkboxes.
+
 **1.3.0 November 28, 2026:**
 - Add Bootstrap 5 support. Bootstrap 4 is supported as before: views have classes for both versions.
 - Grid JavaScript is rewritten without jQuery. jQuery is not needed anymore.

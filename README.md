@@ -26,7 +26,7 @@ This package is to displaying the model data in a Grid table.
 
 Run the composer command:
 
-`composer require itstructure/laravel-grid-view "^1.3.0"`
+`composer require itstructure/laravel-grid-view "^1.3.1"`
 
 ### If you are testing this package from a local server directory
 
@@ -258,6 +258,18 @@ Besides main columns, there can be the next special columns:
             ]
         ]
     ])
+    ```
+
+    Note! Since version **1.3.0** checkboxes have a normal size. Before they were bigger, because of `form-control` class. But this class is not for checkboxes, and in Bootstrap 5 it hides them.
+
+    If you want bigger checkboxes, add CSS to your application, for example:
+
+    ```css
+    #grid_view_checkbox_main,
+    input[role="grid-view-checkbox-item"] {
+        width: 1.25rem;
+        height: 1.25rem;
+    }
     ```
 
 ##### Filters

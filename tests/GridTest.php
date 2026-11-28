@@ -94,6 +94,8 @@ class GridTest extends TestCase
         $this->assertHtmlContains('class="form-check-input position-static ml-0 ms-0 mt-0" name="delete[]"', $html);
         $this->assertHtmlNotContains('form-control-sm', $html);
         $this->assertHtmlNotContains('$(', $html);
+        $this->assertSame(1, preg_match('/<div class="text-center">\s*<input type="checkbox" id="grid_view_checkbox_main"/', $html), 'The main checkbox is not centered');
+        $this->assertHtmlContains('cursor: pointer;', $html);
     }
 
     public function test_without_filters(): void

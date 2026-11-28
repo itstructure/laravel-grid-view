@@ -8,6 +8,10 @@
     .table-bordered tfoot tr td {
         border-width: 0;
     }
+    #grid_view_checkbox_main:not(:disabled),
+    input[role="grid-view-checkbox-item"]:not(:disabled) {
+        cursor: pointer;
+    }
 </style>
 <div class="card">
     <div class="card-header">
@@ -53,7 +57,9 @@
                                 @if($useFilters)
                                     {{ $column_obj->getLabel() }}
                                 @else
-                                    <input type="checkbox" id="grid_view_checkbox_main" class="form-check-input position-static ml-0 ms-0 mt-0" @if($paginator->count() == 0) disabled="disabled" @endif />
+                                    <div class="text-center">
+                                        <input type="checkbox" id="grid_view_checkbox_main" class="form-check-input position-static ml-0 ms-0 mt-0" @if($paginator->count() == 0) disabled="disabled" @endif />
+                                    </div>
                                 @endif
 
                             @else
@@ -70,7 +76,9 @@
                             @foreach($columnObjects as $column_obj)
                                 <td>
                                     @if($column_obj instanceof \Itstructure\GridView\Columns\CheckboxColumn)
-                                        <input type="checkbox" id="grid_view_checkbox_main" class="form-check-input position-static ml-0 ms-0 mt-0" @if($paginator->count() == 0) disabled="disabled" @endif />
+                                        <div class="text-center">
+                                            <input type="checkbox" id="grid_view_checkbox_main" class="form-check-input position-static ml-0 ms-0 mt-0" @if($paginator->count() == 0) disabled="disabled" @endif />
+                                        </div>
                                     @else
                                         {!! $column_obj->getFilter()->render() !!}
                                     @endif
