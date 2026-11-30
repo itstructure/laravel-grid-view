@@ -1,5 +1,8 @@
 ### CHANGE LOG:
 
+**1.4.1 November 30, 2026:**
+- Scrutinizer: update the checksum of the Composer installer (Composer changed the installer).
+
 **1.4.0 November 29, 2026:**
 - Add `ArrayDataProvider`: a grid from an array or a collection, without a database. Sorting, filtering and pagination are made in memory.
 - Add `useSerialColumn` option to hide the first column with a row serial number ("#").
