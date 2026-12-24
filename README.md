@@ -14,6 +14,8 @@ This package is to displaying the model data in a Grid table.
 
 ![Grid view appearance](https://github.com/itstructure/laravel-grid-view/blob/master/laravel_grid_view_appearance_en.png)
 
+**Need a media library in your admin panel too?** See [Laravel Media File Uploader](https://github.com/itstructure/laravel-media-file-uploader): a ready file manager with albums, thumbnails, local or S3 storage and a file picker for your forms. Its file list is built with this grid.
+
 ## Requirements
 - laravel 5.5+ | 6+ | 7+ | 8+ | 9+ | 10+ | 11+ | 12+ | 13+
 - Bootstrap 4 or 5 for styling
@@ -26,7 +28,7 @@ This package is to displaying the model data in a Grid table.
 
 Run the composer command:
 
-`composer require itstructure/laravel-grid-view "^1.4.2"`
+`composer require itstructure/laravel-grid-view "^1.4.3"`
 
 ### If you are testing this package from a local server directory
 
